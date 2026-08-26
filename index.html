@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Procedural Image → ForgeCAD</title>
+  <title>Procedural Image to Model</title>
   <style>
     :root {
       --bg: #0b0d10;
@@ -73,7 +73,7 @@
 </head>
 <body>
   <header>
-    <p class="kicker">ForgeCAD skill · local preview</p>
+    <p class="kicker">Agent skill · local preview</p>
     <h1>Procedural Image to Model</h1>
     <p>这不是网页应用，而是一套「一张参考图 → 可编辑程序化 CAD」的 Agent 技能包：用几何体建模，而不是生成网格。下面是本地内容预览。</p>
   </header>
@@ -83,7 +83,7 @@
     <div class="grid">
       <article class="card">
         <h2>做什么</h2>
-        <p>根据照片证据分解结构，用 ForgeCAD 原语/拉伸/布尔编写模块化模型，反复渲染对比，直到轮廓、相机、构件数量和身份特征通过质量门，再导出 STL/GLB 并审计。</p>
+        <p>根据照片证据分解结构，用原语、拉伸和布尔编写模块化模型，反复渲染对比，直到轮廓、相机、构件数量和身份特征通过质量门，再导出 STL/GLB 并审计。</p>
       </article>
       <article class="card">
         <h2>不做什么</h2>
@@ -91,13 +91,13 @@
       </article>
       <article class="card">
         <h2>怎么用</h2>
-        <p>把本仓库当作 Cursor / Codex / Claude Code skill 安装，或用 <code>scripts/bootstrap.sh</code> 安装本地 <code>forgecad</code> CLI 后，对参考图发起一次完整重建。</p>
+        <p>把本仓库当作 Cursor / Codex / Claude Code skill 安装，或用 <code>scripts/bootstrap.sh</code> 安装本地 CAD 工具链后，对参考图发起一次完整重建。</p>
       </article>
     </div>
 
     <section>
       <h2>仓库结构</h2>
-      <pre class="tree">forgecad-procedural-image-to-model/
+      <pre class="tree">procedural-image-to-model/
   SKILL.md                          Agent 主指令
   agents/openai.yaml                显示名与默认提示
   assets/cover.png                  封面流程图
@@ -139,7 +139,7 @@
       <h2>本地引导</h2>
       <pre>chmod +x scripts/bootstrap.sh
 ./scripts/bootstrap.sh --target ./procedural-cad --skip-run</pre>
-      <p style="color:var(--muted);margin:10px 0 0;">当前压缩包只包含技能与脚本，没有现成的 <code>main.forge.js</code> 场景，因此引导脚本需要 <code>--skip-run</code>，或先提供完整 ForgeCAD 工程后再跑 live 预览。</p>
+      <p style="color:var(--muted);margin:10px 0 0;">当前仓库只包含技能与脚本，没有现成的主场景源文件，因此引导脚本需要 <code>--skip-run</code>，或先提供完整 CAD 工程后再跑 live 预览。</p>
     </section>
   </main>
 </body>
