@@ -1,41 +1,47 @@
 # Procedural Image to Model
 
-从参考图片程序化重建可编辑的 CAD 模型。照片只作为证据，几何由可参数化的体素、草图、拉伸、扫描和布尔运算写成，而不是由生成网格、NeRF 或摄影测量得到。
+## 工具介绍
 
-## 目的
+这是一套 **程序化基于图片建模** 的 Agent 技能：把参考照片当成证据，用可编辑的几何体（拉伸、扫描、布尔等）还原对象，而不是生成不可改的网格。
 
-把一张或多张参考图还原成可读、可改、可导出的程序化模型：先分解可见结构，再按模块搭建，对着锁定相机反复渲染对比，直到轮廓、构件数量和可识别特征过关，最后交付源码与 STL/GLB。
+一次完整流程会：
 
-## 做什么
+1. 读图、列出可见构件
+2. 先搭轮廓和相机，再按模块细化
+3. 对着同一视角反复渲染对比
+4. 导出 STL / GLB，并写明哪些部分是推断的
 
-1. 把原图像素当作最高权威，不把增强图或推断网格写进模型。
-2. 用模块化、可参数的 CAD 源码表达形体，而不是一次性网格。
-3. 固定参考相机，按轮廓 → 透视 → 主体 → 计数节奏 → 身份特征的顺序迭代。
-4. 导出并独立检查交换格式，把推断区域和限制写进就绪报告。
+适合建筑、产品、车辆等需要「看起来像原图、还能改参数」的重建。不适合直接当摄影测量或 image-to-mesh 来用。
 
-## 仓库结构
+## 使用说明
 
-```
-SKILL.md                  Agent 指令
-agents/openai.yaml        显示名与默认提示
-assets/cover.png          工作流封面
-assets/templates/         证据与就绪文档模板
-references/               工作流、保真度与部署约定
-scripts/bootstrap.sh      macOS / Linux 引导
-scripts/bootstrap.ps1     Windows 引导
-scripts/readiness_gate.py 交付完整性门禁
+**需要：** Git、Node.js（LTS）、以及能读文件、跑命令的 Agent（Cursor / Codex / Claude Code 等）。准备好一张或多张原图。
+
+### 1. 克隆仓库
+
+```bash
+git clone https://github.com/DaveleeX/procedural-image-to-model.git
+cd procedural-image-to-model
 ```
 
-## 引导
+### 2. 安装为技能
 
-需要 Node.js / npm，以便在目标目录下安装本地 CAD 工具链。
+把本目录放到 Agent 的 skills 文件夹，或在对话里指向 `SKILL.md`。
+
+然后给出参考图，用一句话启动，例如：
+
+> 根据这些参考图，程序化重建可编辑的 CAD 模型；内部迭代到质量门通过后再交付源码、对比图和导出文件。
+
+不要把第一版粗模当成完成件。Agent 应自己分析、建模、对比、修正，直到过关。
+
+### 3. （可选）安装本地 CAD 工具链
+
+若本机还没有建模/渲染 CLI：
 
 ```bash
 chmod +x scripts/bootstrap.sh
 ./scripts/bootstrap.sh --target ./procedural-cad --skip-run
 ```
-
-若目标里还没有主场景源文件，必须加 `--skip-run`。可用 `--agent codex|claude|opencode` 为对应 Agent 安装公开技能库。
 
 Windows：
 
@@ -43,10 +49,24 @@ Windows：
 ./scripts/bootstrap.ps1 -Target ./procedural-cad -SkipRun
 ```
 
-## 作为技能使用
+没有主场景文件时必须加 `--skip-run`。需要给指定 Agent 装技能库时，可再加 `--agent codex`（或 `claude` / `opencode`）。
 
-把本目录拷进 Agent 的 skills 路径，或直接指向 `SKILL.md`。默认提示在 `agents/openai.yaml`。
+### 4. 看结果是否合格
 
-## 质量门禁
+交付里应有模块化源码、参考视角对比、以及 STL 或 GLB。也可用：
 
-`scripts/readiness_gate.py` 检查证据文档、模块化源码、对比图和导出文件是否齐全。视觉是否像原图，仍需按 `references/fidelity-rubric.md` 查看对比图。
+```bash
+python3 scripts/readiness_gate.py <项目目录>
+```
+
+脚本只检查材料齐不齐；像不像原图，仍要对照片和渲染图。
+
+## 仓库结构
+
+| 路径 | 作用 |
+| --- | --- |
+| `SKILL.md` | Agent 主指令 |
+| `references/` | 工作流与质量标准 |
+| `assets/templates/` | 证据、迭代、就绪报告模板 |
+| `scripts/bootstrap.sh` / `.ps1` | 环境引导 |
+| `scripts/readiness_gate.py` | 交付完整性检查 |
