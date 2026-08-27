@@ -243,7 +243,15 @@ window.addEventListener('keydown', (e) => {
   }
 });
 
-// ---------------------------------------------------------------------- resize
+// ---------------------------------------------------------------------- layout
+/** Region the callout labels may occupy, i.e. the viewport minus the panels. */
+function safeBand() {
+  const hudHidden = document.body.classList.contains('hud-hidden');
+  const left = hudHidden ? 40 : $('#index-panel').getBoundingClientRect().right + 24;
+  const right = hudHidden ? window.innerWidth - 40 : $('#right-col').getBoundingClientRect().left - 24;
+  return { left, right: Math.max(left + 120, right), top: 60, bottom: window.innerHeight - 90 };
+}
+
 function resize() {
   const w = window.innerWidth;
   const h = window.innerHeight;
@@ -287,6 +295,8 @@ function frame(now) {
   if (Math.abs(state.explode - lastExplode) > 0.0004) {
     lastExplode = state.explode;
     for (const item of tiger.selectables) item.setExplodeAmount(state.explode);
+    // Pull back as the assembly opens up so it keeps fitting the sheet.
+    rig.bias = 1 + state.explode * 0.55;
   }
 
   // Drive cycle ---------------------------------------------------------
@@ -310,7 +320,7 @@ function frame(now) {
   resolveHover();
   rig.update(dt);
   renderer.render(scene, camera);
-  if (state.leaders) callouts.update(window.innerWidth, window.innerHeight);
+  if (state.leaders) callouts.update(window.innerWidth, window.innerHeight, safeBand());
 
   // Telemetry -----------------------------------------------------------
   telemetryClock += dt;
@@ -335,6 +345,23 @@ function frame(now) {
 
   requestAnimationFrame(frame);
 }
+
+// Debug handle: lets the drawing be measured from the console or a test harness,
+// e.g. __TIGER__.bounds('TGR-10') to check a part against the published figures.
+window.__TIGER__ = {
+  tiger,
+  state,
+  rig,
+  scene,
+  camera,
+  bounds(id) {
+    const target = id ? byId.get(id).group : tiger.root;
+    target.updateMatrixWorld(true);
+    const b = new THREE.Box3().setFromObject(target);
+    return { min: b.min.toArray(), max: b.max.toArray(), size: b.getSize(new THREE.Vector3()).toArray() };
+  },
+  ids: () => [...byId.keys()],
+};
 
 requestAnimationFrame((t) => {
   last = t;

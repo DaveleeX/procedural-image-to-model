@@ -44,26 +44,58 @@ export class Callouts {
     this.svg.style.display = visible ? '' : 'none';
   }
 
-  update(width, height) {
+  /**
+   * @param {number} width viewport width
+   * @param {number} height viewport height
+   * @param {{left:number, right:number, top:number, bottom:number}} safe
+   *        band the labels must stay inside, so they never slide under the panels
+   */
+  update(width, height, safe) {
+    const reach = Math.min(190, (safe.right - safe.left) * 0.22);
+    const live = [];
+
     for (const item of this.items) {
       const { def, part, label, line, dot } = item;
       part.worldAnchor(this._v).project(this.camera);
-      const behind = this._v.z > 1;
       const ax = (this._v.x * 0.5 + 0.5) * width;
       const ay = (-this._v.y * 0.5 + 0.5) * height;
-      const off = def.side === 'left' ? -1 : 1;
-      const lx = Math.min(width - 30, Math.max(30, ax + off * 190));
-      const ly = Math.min(height - 30, Math.max(30, ay + (def.dy || 0)));
-
-      const hidden = behind || ax < -80 || ax > width + 80;
+      const hidden = this._v.z > 1 || ax < safe.left - 220 || ax > safe.right + 220;
       label.style.opacity = hidden ? 0 : 1;
       line.style.opacity = hidden ? 0 : 1;
       dot.style.opacity = hidden ? 0 : 1;
       if (hidden) continue;
 
-      label.style.transform = `translate(${off === -1 ? lx - label.offsetWidth : lx}px, ${ly - label.offsetHeight / 2}px)`;
-      const elbowX = lx - off * 16;
-      line.setAttribute('points', `${ax},${ay} ${elbowX},${ly} ${lx},${ly}`);
+      const off = def.side === 'left' ? -1 : 1;
+      const lw = label.offsetWidth;
+      // lx is the label edge that faces its anchor.
+      const lx =
+        off === 1
+          ? Math.min(safe.right - lw, Math.max(safe.left, ax + reach))
+          : Math.max(safe.left + lw, Math.min(safe.right, ax - reach));
+      live.push({ item, off, ax, ay, lx, lw, ly: Math.min(safe.bottom, Math.max(safe.top, ay + (def.dy || 0))) });
+    }
+
+    // Labels on the same side are pushed apart so leaders never stack on top of
+    // each other when the camera swings the parts into line.
+    const gap = 24;
+    for (const side of [-1, 1]) {
+      const column = live.filter((l) => l.off === side).sort((a, b) => a.ly - b.ly);
+      for (let i = 1; i < column.length; i++) {
+        column[i].ly = Math.max(column[i].ly, column[i - 1].ly + gap);
+      }
+      for (let i = column.length - 1; i > 0; i--) {
+        if (column[i].ly > safe.bottom) {
+          column[i].ly = safe.bottom - (column.length - 1 - i) * gap;
+          column[i - 1].ly = Math.min(column[i - 1].ly, column[i].ly - gap);
+        }
+      }
+    }
+
+    for (const l of live) {
+      const { item, off, ax, ay, lx, lw, ly } = l;
+      const { label, line, dot } = item;
+      label.style.transform = `translate(${off === -1 ? lx - lw : lx}px, ${ly - label.offsetHeight / 2}px)`;
+      line.setAttribute('points', `${ax},${ay} ${lx - off * 16},${ly} ${lx},${ly}`);
       dot.setAttribute('cx', ax);
       dot.setAttribute('cy', ay);
     }

@@ -61,11 +61,24 @@ python3 scripts/readiness_gate.py <项目目录>
 
 脚本只检查材料齐不齐；像不像原图，仍要对照片和渲染图。
 
+## 示例：虎 I 程序化蓝图
+
+`demo/tiger-tank/` 是一个自包含的网页 demo：Pz.Kpfw. VI Ausf. E（虎 I）整车由参数化几何体在浏览器里现场
+构建，隐藏线渲染成可交互的三维蓝图，支持总成隔离、六个定位视角、分解视图、行驶动画和 STL 导出。
+
+```bash
+python3 -m http.server 8123
+# 打开 http://localhost:8123/demo/tiger-tank/
+```
+
+细节与保真度说明见 [`demo/tiger-tank/README.md`](demo/tiger-tank/README.md)。
+
 ## 仓库结构
 
 | 路径 | 作用 |
 | --- | --- |
 | `SKILL.md` | Agent 主指令 |
+| `demo/tiger-tank/` | 虎 I 程序化蓝图网页示例 |
 | `references/` | 工作流与质量标准 |
 | `assets/templates/` | 证据、迭代、就绪报告模板 |
 | `scripts/bootstrap.sh` / `.ps1` | 环境引导 |

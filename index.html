@@ -69,6 +69,17 @@
       color: #d7deea;
     }
     .tree { white-space: pre; color: #c5cedb; }
+    a.demo-card {
+      display: block;
+      background: var(--panel);
+      border: 1px solid var(--cyan);
+      padding: 18px 20px;
+      text-decoration: none;
+      max-width: 1100px;
+    }
+    a.demo-card:hover { background: #182130; }
+    a.demo-card strong { color: var(--text); font-size: 15px; letter-spacing: 0.02em; }
+    a.demo-card p { margin: 8px 0 0; color: var(--muted); }
   </style>
 </head>
 <body>
@@ -96,9 +107,19 @@
     </div>
 
     <section>
+      <h2>在线示例</h2>
+      <a class="demo-card" href="demo/tiger-tank/index.html">
+        <strong>Tiger I · 程序化装配蓝图 →</strong>
+        <p>虎 I（Pz.Kpfw. VI Ausf. E）的可交互三维蓝图：51 个构件全部由参数化几何体现场生成，
+          隐藏线渲染，支持总成隔离、六个定位视角、分解视图、行驶动画与 STL 导出。需要用静态服务器打开。</p>
+      </a>
+    </section>
+
+    <section>
       <h2>仓库结构</h2>
       <pre class="tree">procedural-image-to-model/
   SKILL.md                          Agent 主指令
+  demo/tiger-tank/                  虎 I 程序化蓝图示例
   agents/openai.yaml                显示名与默认提示
   assets/cover.png                  封面流程图
   assets/templates/                 证据与就绪文档模板

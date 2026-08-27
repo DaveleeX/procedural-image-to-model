@@ -18,8 +18,12 @@ export class OrbitRig {
     this.desiredTarget = this.target.clone();
     this.azimuth = -0.72;
     this.polar = 1.16;
-    this.distance = 14.5;
+    this.distance = 16.0;
     this.desired = { azimuth: this.azimuth, polar: this.polar, distance: this.distance };
+
+    /** Multiplier applied on top of the orbit distance, e.g. to frame an exploded view. */
+    this.bias = 1;
+    this.currentBias = 1;
 
     this.minDistance = opts.minDistance ?? 4.2;
     this.maxDistance = opts.maxDistance ?? 34;
@@ -119,6 +123,7 @@ export class OrbitRig {
     this.azimuth += (this.desired.azimuth - this.azimuth) * k;
     this.polar += (this.desired.polar - this.polar) * k;
     this.distance += (this.desired.distance - this.distance) * k;
+    this.currentBias += (this.bias - this.currentBias) * k;
     this.target.lerp(this.desiredTarget, k);
     this.apply(k);
   }
@@ -126,10 +131,11 @@ export class OrbitRig {
   apply() {
     const sp = Math.sin(this.polar);
     const cp = Math.cos(this.polar);
+    const d = this.distance * this.currentBias;
     this.camera.position.set(
-      this.target.x + this.distance * sp * Math.sin(this.azimuth),
-      this.target.y + this.distance * cp,
-      this.target.z + this.distance * sp * Math.cos(this.azimuth),
+      this.target.x + d * sp * Math.sin(this.azimuth),
+      this.target.y + d * cp,
+      this.target.z + d * sp * Math.cos(this.azimuth),
     );
     this.camera.lookAt(this.target);
   }
@@ -139,7 +145,7 @@ export class OrbitRig {
     return {
       azimuth: deg(this.azimuth),
       elevation: 90 - (this.polar * 180) / Math.PI,
-      zoom: this.distance,
+      zoom: this.distance * this.currentBias,
       pan: this.panOffset,
       idle: this.idle,
       auto: this.autoRotate && this.idle > this.idleDelay,
@@ -148,10 +154,10 @@ export class OrbitRig {
 }
 
 export const VIEWS = {
-  '3/4 R': { azimuth: -0.72, polar: 1.16, distance: 14.5, target: [0, 1.25, 0.1] },
-  '3/4 L': { azimuth: 0.72, polar: 1.16, distance: 14.5, target: [0, 1.25, 0.1] },
-  SIDE: { azimuth: -Math.PI / 2, polar: 1.5708, distance: 15.5, target: [0, 1.3, 0.4] },
-  FRONT: { azimuth: 0, polar: 1.5, distance: 14.0, target: [0, 1.3, 0.4] },
-  REAR: { azimuth: Math.PI, polar: 1.5, distance: 13.5, target: [0, 1.3, -0.4] },
-  PLAN: { azimuth: 0, polar: 0.06, distance: 15.5, target: [0, 1.0, 0.4] },
+  '3/4 R': { azimuth: -0.72, polar: 1.16, distance: 16.0, target: [0, 1.25, 0.35] },
+  '3/4 L': { azimuth: 0.72, polar: 1.16, distance: 16.0, target: [0, 1.25, 0.35] },
+  SIDE: { azimuth: -Math.PI / 2, polar: 1.5708, distance: 21.0, target: [0, 1.3, 0.7] },
+  FRONT: { azimuth: 0, polar: 1.5, distance: 15.0, target: [0, 1.3, 0.4] },
+  REAR: { azimuth: Math.PI, polar: 1.5, distance: 15.0, target: [0, 1.3, -0.4] },
+  PLAN: { azimuth: 0, polar: 0.06, distance: 26.0, target: [0, 0.9, 0.9] },
 };
