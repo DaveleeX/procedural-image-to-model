@@ -75,21 +75,21 @@ export class Callouts {
       live.push({ item, off, ax, ay, lx, lw, ly: Math.min(safe.bottom, Math.max(safe.top, ay + (def.dy || 0))) });
     }
 
-    // Labels on the same side are pushed apart so leaders never stack on top of
-    // each other when the camera swings the parts into line.
+    // Labels whose boxes would overlap are pushed apart vertically, so leaders never
+    // stack on each other when the camera swings the parts into line.
     const gap = 24;
-    for (const side of [-1, 1]) {
-      const column = live.filter((l) => l.off === side).sort((a, b) => a.ly - b.ly);
-      for (let i = 1; i < column.length; i++) {
-        column[i].ly = Math.max(column[i].ly, column[i - 1].ly + gap);
-      }
-      for (let i = column.length - 1; i > 0; i--) {
-        if (column[i].ly > safe.bottom) {
-          column[i].ly = safe.bottom - (column.length - 1 - i) * gap;
-          column[i - 1].ly = Math.min(column[i - 1].ly, column[i].ly - gap);
-        }
+    const left = (l) => (l.off === 1 ? l.lx : l.lx - l.lw);
+    live.sort((a, b) => a.ly - b.ly);
+    for (let i = 1; i < live.length; i++) {
+      const a = live[i];
+      for (let j = 0; j < i; j++) {
+        const b = live[j];
+        const overlapX = left(a) < left(b) + b.lw && left(b) < left(a) + a.lw;
+        if (overlapX && a.ly - b.ly < gap) a.ly = b.ly + gap;
       }
     }
+    const overflow = Math.max(0, Math.max(...live.map((l) => l.ly), safe.top) - safe.bottom);
+    if (overflow > 0) for (const l of live) l.ly = Math.max(safe.top, l.ly - overflow);
 
     for (const l of live) {
       const { item, off, ax, ay, lx, lw, ly } = l;
