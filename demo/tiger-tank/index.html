@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>TIGER I · 程序化装配蓝图 / PROCEDURAL ASSEMBLY BLUEPRINT</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./vendor/three.module.min.js"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="app">
+    <canvas id="view"></canvas>
+    <svg id="leaders" aria-hidden="true"></svg>
+    <div id="labels" aria-hidden="true"></div>
+
+    <header id="masthead" class="panel panel--bare">
+      <p class="kicker">M.LAB · PROCEDURAL BLUEPRINT</p>
+      <p class="breadcrumb">WEHRMACHT / SCHWERE PANZERABTEILUNG / VEHICLE #1</p>
+      <h1>TIGER I</h1>
+      <p class="subtitle">PANZERKAMPFWAGEN VI AUSF. E · SD.KFZ. 181</p>
+      <p class="blurb">
+        1943 年中期生产型：交错式负重轮、悬垂于履带之上的侧裙、单一车长指挥塔。全车由参数化几何体程序化生成，
+        不使用任何生成式网格；改一个参数，整张图纸重建。
+      </p>
+    </header>
+
+    <aside id="index-panel" class="panel">
+      <h2>ASSEMBLY INDEX<span>总成索引</span></h2>
+      <ul id="assembly-list"></ul>
+    </aside>
+
+    <aside id="controls" class="panel">
+      <section>
+        <h2>CAMERA VIEW<span>视角</span></h2>
+        <div class="btn-row" id="view-buttons"></div>
+      </section>
+      <section>
+        <h2>LAYER ACTION<span>图层动作</span></h2>
+        <div class="btn-row">
+          <button data-action="explode" class="btn">EXPLODE</button>
+          <button data-action="animate" class="btn">ANIMATE</button>
+          <button data-action="static" class="btn is-on">STATIC</button>
+        </div>
+        <label class="slider">
+          <span>EXPLODE <em id="explode-read">0%</em></span>
+          <input id="explode-range" type="range" min="0" max="100" value="0" />
+        </label>
+        <div class="btn-row">
+          <button data-action="labels" class="btn is-on">LEADERS</button>
+          <button data-action="grid" class="btn is-on">GRID</button>
+          <button data-action="export" class="btn">EXPORT STL</button>
+        </div>
+      </section>
+    </aside>
+
+    <div id="right-col">
+      <aside id="selected-panel" class="panel is-empty">
+        <h2>SELECTED<span>选中构件</span></h2>
+        <p class="sel-code" id="sel-code">—</p>
+        <p class="sel-name" id="sel-name">CLICK ANY COMPONENT</p>
+        <p class="sel-cn" id="sel-cn">点击模型上的任意构件</p>
+        <p class="sel-spec" id="sel-spec"></p>
+        <p class="sel-note" id="sel-note"></p>
+      </aside>
+
+      <aside id="vehicle-panel" class="panel">
+        <h2>ACTIVE VEHICLE<span>当前车辆</span></h2>
+        <dl>
+          <dt>CLASSIFICATION</dt><dd>HEAVY TANK · 57 t</dd>
+          <dt>DRAWING NO.</dt><dd>TGR-1943-E / REV.C</dd>
+          <dt>CREW</dt><dd>5 · 车长 炮手 装填手 驾驶员 无线电员</dd>
+          <dt>POWERPACK</dt><dd>MAYBACH HL 230 P45 · 700 PS</dd>
+          <dt>ARMAMENT</dt><dd>8.8 cm KwK 36 L/56 · 2 × MG 34</dd>
+          <dt>ARMOUR</dt><dd>100 / 80 / 82 mm</dd>
+          <dt>ENVELOPE</dt><dd>8.45 × 3.71 × 3.00 m</dd>
+          <dt>STATUS</dt><dd class="ok" id="vehicle-status">ACTIVE SYSTEM</dd>
+        </dl>
+      </aside>
+
+      <aside id="telemetry-panel" class="panel">
+        <h2>VIEW TELEMETRY<span>视图遥测</span></h2>
+        <dl class="telemetry">
+          <dt>AZIMUTH</dt><dd id="tm-az">0.0°</dd>
+          <dt>ELEVATION</dt><dd id="tm-el">0.0°</dd>
+          <dt>ORBIT ZOOM</dt><dd id="tm-zoom">0.00 m</dd>
+          <dt>EXPLODE</dt><dd id="tm-explode">0%</dd>
+          <dt>PAN</dt><dd id="tm-pan">0.00 m</dd>
+          <dt>TRACK RUN</dt><dd id="tm-track">0.0 m</dd>
+          <dt>PARTS / LINKS</dt><dd id="tm-parts">—</dd>
+          <dt>ACTIVE</dt><dd id="tm-frames">0 · 0 FPS</dd>
+        </dl>
+      </aside>
+    </div>
+
+    <p id="viewport-hint">FREE / DRAG TO ORBIT</p>
+
+    <footer id="statusline">
+      <span id="status-mode">MODE STATIC</span>
+      <span class="sep">·</span>
+      <span>DRAG ORBIT / SCROLL ZOOM / SHIFT+DRAG PAN</span>
+      <span class="sep">·</span>
+      <span>KEYS 1–6 VIEW · E EXPLODE · A ANIMATE · S STATIC · L LEADERS · H HUD</span>
+      <span class="sep">·</span>
+      <span>参考 <a href="https://x.com/yadong_xie/status/2092623470630973826" target="_blank" rel="noreferrer">@yadong_xie</a> 的 web 场景交互演示</span>
+    </footer>
+
+    <div id="boot">INITIALISING GEOMETRY KERNEL…</div>
+  </div>
+
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>

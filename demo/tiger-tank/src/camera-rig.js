@@ -1,0 +1,157 @@
+import * as THREE from 'three';
+
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+
+/**
+ * Orbit rig with named view presets.
+ *
+ * Azimuth 0 looks at the vehicle nose from +Z; polar 0 is straight down.
+ * Desired values are eased towards, so the view-preset buttons produce the same
+ * smooth interpolated moves as a dragged orbit.
+ */
+export class OrbitRig {
+  constructor(camera, dom, opts = {}) {
+    this.camera = camera;
+    this.dom = dom;
+
+    this.target = new THREE.Vector3(0, 1.25, 0.1);
+    this.desiredTarget = this.target.clone();
+    this.azimuth = -0.72;
+    this.polar = 1.16;
+    this.distance = 14.5;
+    this.desired = { azimuth: this.azimuth, polar: this.polar, distance: this.distance };
+
+    this.minDistance = opts.minDistance ?? 4.2;
+    this.maxDistance = opts.maxDistance ?? 34;
+    this.autoRotateSpeed = opts.autoRotateSpeed ?? 0.11;
+    this.autoRotate = true;
+    this.idleDelay = opts.idleDelay ?? 2.4;
+    this.idle = 0;
+    this.dragging = false;
+    this.panning = false;
+    this.panOffset = 0;
+
+    this._pointer = { x: 0, y: 0 };
+    this._bind();
+    this.apply(1);
+  }
+
+  _bind() {
+    const dom = this.dom;
+    dom.addEventListener('pointerdown', (e) => {
+      if (e.button === 1) e.preventDefault();
+      dom.setPointerCapture(e.pointerId);
+      this.dragging = true;
+      this.panning = e.shiftKey || e.button === 1 || e.button === 2;
+      this._pointer.x = e.clientX;
+      this._pointer.y = e.clientY;
+      this.idle = 0;
+      dom.classList.add('grabbing');
+    });
+    dom.addEventListener('pointermove', (e) => {
+      if (!this.dragging) return;
+      const dx = e.clientX - this._pointer.x;
+      const dy = e.clientY - this._pointer.y;
+      this._pointer.x = e.clientX;
+      this._pointer.y = e.clientY;
+      this.idle = 0;
+      if (this.panning) {
+        const scale = this.distance * 0.0016;
+        const right = new THREE.Vector3().setFromMatrixColumn(this.camera.matrix, 0);
+        const up = new THREE.Vector3().setFromMatrixColumn(this.camera.matrix, 1);
+        this.desiredTarget.addScaledVector(right, -dx * scale).addScaledVector(up, dy * scale);
+        this.desiredTarget.y = clamp(this.desiredTarget.y, -1.5, 5);
+        this.panOffset = this.desiredTarget.distanceTo(new THREE.Vector3(0, 1.25, 0.1));
+      } else {
+        this.desired.azimuth -= dx * 0.0062;
+        this.desired.polar = clamp(this.desired.polar - dy * 0.005, 0.05, 1.62);
+      }
+    });
+    const release = (e) => {
+      this.dragging = false;
+      this.panning = false;
+      dom.classList.remove('grabbing');
+      if (e && e.pointerId !== undefined && dom.hasPointerCapture?.(e.pointerId)) {
+        dom.releasePointerCapture(e.pointerId);
+      }
+    };
+    dom.addEventListener('pointerup', release);
+    dom.addEventListener('pointercancel', release);
+    dom.addEventListener('contextmenu', (e) => e.preventDefault());
+    dom.addEventListener(
+      'wheel',
+      (e) => {
+        e.preventDefault();
+        this.idle = 0;
+        this.desired.distance = clamp(this.desired.distance * (1 + Math.sign(e.deltaY) * 0.08), this.minDistance, this.maxDistance);
+      },
+      { passive: false },
+    );
+  }
+
+  /** Jump or ease to a named view. */
+  setView(view, immediate = false) {
+    if (view.azimuth !== undefined) this.desired.azimuth = view.azimuth;
+    if (view.polar !== undefined) this.desired.polar = clamp(view.polar, 0.05, 1.62);
+    if (view.distance !== undefined) this.desired.distance = clamp(view.distance, this.minDistance, this.maxDistance);
+    if (view.target) this.desiredTarget.fromArray(view.target);
+    this.idle = 0;
+    if (immediate) {
+      this.azimuth = this.desired.azimuth;
+      this.polar = this.desired.polar;
+      this.distance = this.desired.distance;
+      this.target.copy(this.desiredTarget);
+      this.apply(1);
+    }
+  }
+
+  resetPan() {
+    this.desiredTarget.set(0, 1.25, 0.1);
+    this.panOffset = 0;
+  }
+
+  update(dt) {
+    this.idle += dt;
+    if (this.autoRotate && this.idle > this.idleDelay && !this.dragging) {
+      this.desired.azimuth += this.autoRotateSpeed * dt;
+    }
+    const k = Math.min(1, dt * 6.5);
+    this.azimuth += (this.desired.azimuth - this.azimuth) * k;
+    this.polar += (this.desired.polar - this.polar) * k;
+    this.distance += (this.desired.distance - this.distance) * k;
+    this.target.lerp(this.desiredTarget, k);
+    this.apply(k);
+  }
+
+  apply() {
+    const sp = Math.sin(this.polar);
+    const cp = Math.cos(this.polar);
+    this.camera.position.set(
+      this.target.x + this.distance * sp * Math.sin(this.azimuth),
+      this.target.y + this.distance * cp,
+      this.target.z + this.distance * sp * Math.cos(this.azimuth),
+    );
+    this.camera.lookAt(this.target);
+  }
+
+  get telemetry() {
+    const deg = (r) => ((r * 180) / Math.PI + 360) % 360;
+    return {
+      azimuth: deg(this.azimuth),
+      elevation: 90 - (this.polar * 180) / Math.PI,
+      zoom: this.distance,
+      pan: this.panOffset,
+      idle: this.idle,
+      auto: this.autoRotate && this.idle > this.idleDelay,
+    };
+  }
+}
+
+export const VIEWS = {
+  '3/4 R': { azimuth: -0.72, polar: 1.16, distance: 14.5, target: [0, 1.25, 0.1] },
+  '3/4 L': { azimuth: 0.72, polar: 1.16, distance: 14.5, target: [0, 1.25, 0.1] },
+  SIDE: { azimuth: -Math.PI / 2, polar: 1.5708, distance: 15.5, target: [0, 1.3, 0.4] },
+  FRONT: { azimuth: 0, polar: 1.5, distance: 14.0, target: [0, 1.3, 0.4] },
+  REAR: { azimuth: Math.PI, polar: 1.5, distance: 13.5, target: [0, 1.3, -0.4] },
+  PLAN: { azimuth: 0, polar: 0.06, distance: 15.5, target: [0, 1.0, 0.4] },
+};
