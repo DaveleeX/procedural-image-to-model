@@ -69,6 +69,17 @@
       color: #d7deea;
     }
     .tree { white-space: pre; color: #c5cedb; }
+    a.demo-card {
+      display: block;
+      background: var(--panel);
+      border: 1px solid var(--cyan);
+      padding: 18px 20px;
+      text-decoration: none;
+      max-width: 1100px;
+    }
+    a.demo-card:hover { background: #182130; }
+    a.demo-card strong { color: var(--text); font-size: 15px; letter-spacing: 0.02em; }
+    a.demo-card p { margin: 8px 0 0; color: var(--muted); }
   </style>
 </head>
 <body>
@@ -96,9 +107,20 @@
     </div>
 
     <section>
+      <h2>在线示例</h2>
+      <a class="demo-card" href="demo/tank-atlas/index.html">
+        <strong>Armour Atlas · 各国主战坦克程序化蓝图 →</strong>
+        <p>七国标志性坦克（M1A2、豹 2A7、99A、T-90M、挑战者 2、勒克莱尔、虎 I）的可交互三维蓝图：
+          全部构件由参数化几何体现场生成，隐藏线渲染。左侧列表切换车辆，360° 环绕，分解视图与外壳透视
+          可以看内部结构——人工装填、转盘自动装弹与尾舱自动装弹三种方案可直接对照。需要用静态服务器打开。</p>
+      </a>
+    </section>
+
+    <section>
       <h2>仓库结构</h2>
       <pre class="tree">procedural-image-to-model/
   SKILL.md                          Agent 主指令
+  demo/tank-atlas/                  七国坦克程序化蓝图合集
   agents/openai.yaml                显示名与默认提示
   assets/cover.png                  封面流程图
   assets/templates/                 证据与就绪文档模板
