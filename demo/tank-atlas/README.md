@@ -25,15 +25,41 @@
 
 ## 运行
 
-不需要构建，不需要联网（three.js 已随仓库分发在 `vendor/`）：
+不需要构建，不需要联网（three.js 已随仓库分发在 `vendor/`）。
+**不要**用资源管理器双击 `index.html`：`file://` 会被浏览器的 ES module 策略拦住，必须起一个本地 HTTP 服务。
+
+### Windows
+
+仓库根目录已有启动脚本。PowerShell：
+
+```powershell
+cd "F:\SynologyDrive\AI\Coding\OPT\Tank-web-preview-demo"
+git fetch origin cursor/tiger-tank-web-preview-demo-1c20
+git checkout cursor/tiger-tank-web-preview-demo-1c20
+git pull origin cursor/tiger-tank-web-preview-demo-1c20
+powershell -ExecutionPolicy Bypass -File .\serve.ps1
+```
+
+或在资源管理器里双击仓库根目录的 `serve.bat`。脚本会打开浏览器；地址是：
+
+http://localhost:8123/demo/tank-atlas/
+
+本机需要 **Python 3**（安装时勾选 *Add python.exe to PATH*）或 **Node.js**。没有的话，在已安装其一的前提下再跑脚本。
+
+手动启动也可以：
+
+```powershell
+cd "F:\SynologyDrive\AI\Coding\OPT\Tank-web-preview-demo"
+python -m http.server 8123
+```
+
+### macOS / Linux
 
 ```bash
 # 仓库根目录
 python3 -m http.server 8123
 # 打开 http://localhost:8123/demo/tank-atlas/
 ```
-
-直接用 `file://` 打开会被浏览器的 ES module 策略拦住，必须用 http 服务。
 
 操作预览（七国切换 · 分解 · 透视，约 68 秒）：[`preview.mp4`](preview.mp4)（1280×800，约 8.5 MB）。
 

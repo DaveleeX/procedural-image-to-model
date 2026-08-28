@@ -67,10 +67,19 @@ python3 scripts/readiness_gate.py <项目目录>
 七台车由参数化几何体在浏览器里现场构建，隐藏线渲染成可交互的三维蓝图。左侧竖状列表切换车辆，
 支持 360° 环绕、六个定位视角、总成隔离、分解视图、外壳透视（看内部结构）、行驶动画和 STL 导出。
 
+Windows：在仓库根目录双击 `serve.bat`，或：
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\serve.ps1
+```
+
+macOS / Linux：
+
 ```bash
 python3 -m http.server 8123
-# 打开 http://localhost:8123/demo/tank-atlas/
 ```
+
+然后打开 http://localhost:8123/demo/tank-atlas/ 。不要用 `file://` 直接打开 `index.html`。
 
 细节与保真度说明见 [`demo/tank-atlas/README.md`](demo/tank-atlas/README.md)。
 
