@@ -35,6 +35,8 @@ python3 -m http.server 8123
 
 直接用 `file://` 打开会被浏览器的 ES module 策略拦住，必须用 http 服务。
 
+操作预览（七国切换 · 分解 · 透视，约 68 秒）：[`preview.mp4`](preview.mp4)（1280×800，约 8.5 MB）。
+
 ## 交互
 
 | 操作 | 说明 |
