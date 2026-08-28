@@ -67,19 +67,32 @@ python3 scripts/readiness_gate.py <项目目录>
 七台车由参数化几何体在浏览器里现场构建，隐藏线渲染成可交互的三维蓝图。左侧竖状列表切换车辆，
 支持 360° 环绕、六个定位视角、总成隔离、分解视图、外壳透视（看内部结构）、行驶动画和 STL 导出。
 
-Windows：在仓库根目录双击 `serve.bat`，或：
+Windows 与 macOS 共用 `serve.py`（需要 Python 3）。换机用 git 同步，工作副本可以不在同一路径：
+
+| 机器 | 工作副本 |
+| --- | --- |
+| Windows | `F:\SynologyDrive\AI\Coding\OPT\Tank-web-preview-demo` |
+| macOS | `/Users/lee/Tank-model-build` |
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\serve.ps1
+# Windows
+cd "F:\SynologyDrive\AI\Coding\OPT\Tank-web-preview-demo"
+git fetch origin
+git checkout cursor/tiger-tank-web-preview-demo-1c20
+git pull
+python serve.py
 ```
-
-macOS / Linux：
 
 ```bash
-python3 -m http.server 8123
+# macOS
+cd /Users/lee/Tank-model-build
+git fetch origin
+git checkout cursor/tiger-tank-web-preview-demo-1c20
+git pull
+./serve.sh
 ```
 
-然后打开 http://localhost:8123/demo/tank-atlas/ 。不要用 `file://` 直接打开 `index.html`。
+打开 http://127.0.0.1:8123/demo/tank-atlas/ 。不要用 `file://` 打开 `index.html`。
 
 细节与保真度说明见 [`demo/tank-atlas/README.md`](demo/tank-atlas/README.md)。
 
@@ -89,6 +102,7 @@ python3 -m http.server 8123
 | --- | --- |
 | `SKILL.md` | Agent 主指令 |
 | `demo/tank-atlas/` | 七国坦克程序化蓝图网页合集 |
+| `serve.py` / `serve.sh` / `serve.bat` / `serve.ps1` | 本机静态预览（Windows / macOS 同一套，http://127.0.0.1:8123/demo/tank-atlas/） |
 | `references/` | 工作流与质量标准 |
 | `assets/templates/` | 证据、迭代、就绪报告模板 |
 | `scripts/bootstrap.sh` / `.ps1` | 环境引导 |

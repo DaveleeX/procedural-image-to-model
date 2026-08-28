@@ -1,43 +1,31 @@
-# Local static server for Armour Atlas. Run from the repo root:
+# Windows entry that calls the shared serve.py (same as serve.sh on macOS).
 #   powershell -ExecutionPolicy Bypass -File .\serve.ps1
-# Then open http://localhost:8123/demo/tank-atlas/
+#   powershell -ExecutionPolicy Bypass -File .\serve.ps1 -Port 8124 -NoBrowser
 param(
-  [int]$Port = 8123
+  [int]$Port = 8123,
+  [switch]$NoBrowser
 )
 
 $ErrorActionPreference = "Stop"
 Set-Location -LiteralPath $PSScriptRoot
+$serve = Join-Path $PSScriptRoot "serve.py"
 
-$url = "http://localhost:$Port/demo/tank-atlas/"
-Write-Host "Serving $PWD"
-Write-Host "Open $url"
-Write-Host "Do not open index.html via file:// — ES modules will fail."
-Write-Host ""
+$extra = @("--port", "$Port")
+if ($NoBrowser) { $extra += "--no-browser" }
 
-function Start-PythonHttp {
-  param([string]$Python, [int]$ListenPort)
-  & $Python -m http.server $ListenPort
+if (Get-Command python -ErrorAction SilentlyContinue) {
+  & python $serve @extra
+  exit $LASTEXITCODE
+}
+if (Get-Command py -ErrorAction SilentlyContinue) {
+  & py -3 $serve @extra
+  exit $LASTEXITCODE
+}
+if (Get-Command python3 -ErrorAction SilentlyContinue) {
+  & python3 $serve @extra
+  exit $LASTEXITCODE
 }
 
-$python = Get-Command python -ErrorAction SilentlyContinue
-$pyLauncher = Get-Command py -ErrorAction SilentlyContinue
-$npx = Get-Command npx -ErrorAction SilentlyContinue
-
-try {
-  Start-Process $url
-} catch {
-  # Browser launch is optional; the server still starts.
-}
-
-if ($python) {
-  Start-PythonHttp -Python $python.Source -ListenPort $Port
-} elseif ($pyLauncher) {
-  Start-PythonHttp -Python $pyLauncher.Source -ListenPort $Port
-} elseif ($npx) {
-  & $npx.Source --yes serve -l $Port .
-} else {
-  Write-Host "Need Python 3 or Node.js on PATH."
-  Write-Host "Install Python from https://www.python.org/downloads/ and tick 'Add python.exe to PATH',"
-  Write-Host "or install Node.js and re-run this script."
-  exit 1
-}
+Write-Host "Need Python 3 on PATH."
+Write-Host "Install from https://www.python.org/downloads/ and tick 'Add python.exe to PATH'."
+exit 1

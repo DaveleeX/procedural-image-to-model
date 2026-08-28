@@ -23,43 +23,68 @@
 三种装填方式（人工装填 / 转盘自动装弹 / 尾舱自动装弹）与两种悬挂（扭杆 / 油气弹簧）
 在分解和透视视图里可以直接对照，这也是这个合集最值得看的地方。
 
-## 运行
+## 运行（Windows / macOS 同一套命令）
 
 不需要构建，不需要联网（three.js 已随仓库分发在 `vendor/`）。
-**不要**用资源管理器双击 `index.html`：`file://` 会被浏览器的 ES module 策略拦住，必须起一个本地 HTTP 服务。
+**不要**双击 `index.html`：`file://` 会被浏览器的 ES module 策略拦住。
 
-### Windows
+两台机器用 **git 同步**（目录可以不同，分支必须相同）：
 
-仓库根目录已有启动脚本。PowerShell：
+| 机器 | 工作副本 |
+| --- | --- |
+| Windows | `F:\SynologyDrive\AI\Coding\OPT\Tank-web-preview-demo` |
+| macOS | `/Users/lee/Tank-model-build` |
 
-```powershell
-cd "F:\SynologyDrive\AI\Coding\OPT\Tank-web-preview-demo"
-git fetch origin cursor/tiger-tank-web-preview-demo-1c20
-git checkout cursor/tiger-tank-web-preview-demo-1c20
-git pull origin cursor/tiger-tank-web-preview-demo-1c20
-powershell -ExecutionPolicy Bypass -File .\serve.ps1
-```
+分支：`cursor/tiger-tank-web-preview-demo-1c20`。换机前在当前机器 `git push`，换机后 `git pull`。
 
-或在资源管理器里双击仓库根目录的 `serve.bat`。脚本会打开浏览器；地址是：
+### 第一次：克隆
 
-http://localhost:8123/demo/tank-atlas/
-
-本机需要 **Python 3**（安装时勾选 *Add python.exe to PATH*）或 **Node.js**。没有的话，在已安装其一的前提下再跑脚本。
-
-手动启动也可以：
+Windows（PowerShell）：
 
 ```powershell
-cd "F:\SynologyDrive\AI\Coding\OPT\Tank-web-preview-demo"
-python -m http.server 8123
+git clone -b cursor/tiger-tank-web-preview-demo-1c20 `
+  https://github.com/DaveleeX/procedural-image-to-model.git `
+  "F:\SynologyDrive\AI\Coding\OPT\Tank-web-preview-demo"
 ```
 
-### macOS / Linux
+macOS（Terminal）：
 
 ```bash
-# 仓库根目录
-python3 -m http.server 8123
-# 打开 http://localhost:8123/demo/tank-atlas/
+mkdir -p /Users/lee/Tank-model-build
+git clone -b cursor/tiger-tank-web-preview-demo-1c20 \
+  https://github.com/DaveleeX/procedural-image-to-model.git \
+  /Users/lee/Tank-model-build
 ```
+
+### 之后：更新并预览
+
+共用入口是仓库根目录的 `serve.py`（需要 Python 3）。地址一律是：
+
+http://127.0.0.1:8123/demo/tank-atlas/
+
+Windows：
+
+```powershell
+cd "F:\SynologyDrive\AI\Coding\OPT\Tank-web-preview-demo"
+git fetch origin
+git checkout cursor/tiger-tank-web-preview-demo-1c20
+git pull
+python serve.py
+```
+
+也可以双击 `serve.bat`。
+
+macOS：
+
+```bash
+cd /Users/lee/Tank-model-build
+git fetch origin
+git checkout cursor/tiger-tank-web-preview-demo-1c20
+git pull
+./serve.sh
+```
+
+或 `python3 serve.py`。端口被占用时：`python3 serve.py --port 8124`。
 
 操作预览（七国切换 · 分解 · 透视，约 68 秒）：[`preview.mp4`](preview.mp4)（1280×800，约 8.5 MB）。
 
