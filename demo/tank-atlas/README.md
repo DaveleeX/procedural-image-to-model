@@ -70,7 +70,7 @@ py -3 serve.py
 1. 用 Edge / Chrome 打开：https://github.com/DaveleeX/procedural-image-to-model/archive/refs/heads/cursor/tiger-tank-web-preview-demo-1c20.zip
 2. 解压到 `F:\SynologyDrive\AI\Coding\OPT\`
 3. 进入解压出来的文件夹（能看到 `serve.bat`、`serve.py`）
-4. 双击 `serve.bat`
+4. 双击 `serve.bat`。若提示没有 Python：再双击同目录的 `install-python-windows.cmd`，或从 https://www.python.org/downloads/windows/ 安装 64 位包，**勾选 Add python.exe to PATH**，装完关掉 CMD，再双击 `serve.bat`。
 
 ### macOS（Terminal）
 
