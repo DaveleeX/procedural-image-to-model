@@ -61,24 +61,25 @@ python3 scripts/readiness_gate.py <项目目录>
 
 脚本只检查材料齐不齐；像不像原图，仍要对照片和渲染图。
 
-## 示例：虎 I 程序化蓝图
+## 示例：Armour Atlas 各国主战坦克蓝图
 
-`demo/tiger-tank/` 是一个自包含的网页 demo：Pz.Kpfw. VI Ausf. E（虎 I）整车由参数化几何体在浏览器里现场
-构建，隐藏线渲染成可交互的三维蓝图，支持总成隔离、六个定位视角、分解视图、行驶动画和 STL 导出。
+`demo/tank-atlas/` 是一个自包含的网页 demo 合集：M1A2、豹 2A7、99A、T-90M、挑战者 2、勒克莱尔、虎 I
+七台车由参数化几何体在浏览器里现场构建，隐藏线渲染成可交互的三维蓝图。左侧竖状列表切换车辆，
+支持 360° 环绕、六个定位视角、总成隔离、分解视图、外壳透视（看内部结构）、行驶动画和 STL 导出。
 
 ```bash
 python3 -m http.server 8123
-# 打开 http://localhost:8123/demo/tiger-tank/
+# 打开 http://localhost:8123/demo/tank-atlas/
 ```
 
-细节与保真度说明见 [`demo/tiger-tank/README.md`](demo/tiger-tank/README.md)。
+细节与保真度说明见 [`demo/tank-atlas/README.md`](demo/tank-atlas/README.md)。
 
 ## 仓库结构
 
 | 路径 | 作用 |
 | --- | --- |
 | `SKILL.md` | Agent 主指令 |
-| `demo/tiger-tank/` | 虎 I 程序化蓝图网页示例 |
+| `demo/tank-atlas/` | 七国坦克程序化蓝图网页合集 |
 | `references/` | 工作流与质量标准 |
 | `assets/templates/` | 证据、迭代、就绪报告模板 |
 | `scripts/bootstrap.sh` / `.ps1` | 环境引导 |

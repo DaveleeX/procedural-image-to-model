@@ -1,4 +1,4 @@
-import { box, cyl, wheel, sphere, merge } from './geo.js';
+import { box, cyl, wheel, merge } from './geo.js';
 
 /**
  * Internal layout kit.
@@ -146,9 +146,15 @@ export function turretBasket({ x = 0, y, z, radius, depth }) {
 export function crewSeated({ x, y, z, facing = 0, recline = 0 }) {
   const torso = box(0.42, 0.62, 0.26, [0, 0.31, 0]);
   torso.rotateX(recline);
+  // The head is an octagonal helmet rather than a sphere: a faceted ball turns
+  // into a wireframe globe once every crease is drawn as a line.
+  const hy = 0.72 - Math.sin(recline) * 0.5;
+  const hz = Math.sin(recline) * 0.62;
   const parts = [
     torso,
-    sphere(0.115, 12, [0, 0.72 - Math.sin(recline) * 0.5, Math.sin(recline) * 0.62]),
+    cyl(0.108, 0.108, 0.2, 8, [0, hy, hz]),
+    cyl(0.108, 0.075, 0.06, 8, [0, hy + 0.13, hz]),
+    box(0.13, 0.08, 0.05, [0, hy + 0.02, hz + 0.1]),
     box(0.16, 0.14, 0.5, [0.13, 0.02, 0.24]),
     box(0.16, 0.14, 0.5, [-0.13, 0.02, 0.24]),
     box(0.14, 0.44, 0.14, [0.13, -0.2, 0.44]),

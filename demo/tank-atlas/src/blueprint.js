@@ -132,7 +132,9 @@ export class Part {
 
   setState({ dim = false, hot = false, cutaway = false }) {
     const p = this.palette;
-    const ghosted = cutaway && this.shell;
+    // Armour is ghosted both in cutaway mode and whenever another assembly is
+    // isolated, so isolating the powerpack or the crew actually shows them.
+    const ghosted = this.shell && (cutaway || dim);
     this.mesh.visible = !ghosted;
     this.mesh.material.color.setHex(hot ? p.faceHot : dim ? p.faceDim : p.face);
     const edge = hot

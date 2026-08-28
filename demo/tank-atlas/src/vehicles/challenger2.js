@@ -54,15 +54,15 @@ const P = {
 
 const RUNNING = {
   wheelCount: 6,
-  wheelFirstZ: 2.62,
-  wheelPitch: 0.92,
+  wheelFirstZ: 2.45,
+  wheelPitch: 0.95,
   wheelRadius: 0.4,
   wheelWidth: 0.14,
   wheelX: 1.45,
   returnRollers: [2.0, 0.3, -1.6],
   rollerRadius: 0.1,
   rollerY: 1.02,
-  sprocket: { z: -3.62, y: 0.8, r: 0.32, width: 0.23, teeth: 12 },
+  sprocket: { z: -3.5, y: 0.8, r: 0.32, width: 0.23, teeth: 12 },
   idler: { z: 3.5, y: 0.52, r: 0.3, width: 0.21 },
   trackCentre: 1.45,
   trackWidth: 0.65,

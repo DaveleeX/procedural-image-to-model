@@ -55,8 +55,8 @@ const P = {
 
 const RUNNING = {
   wheelCount: 6,
-  wheelFirstZ: 2.15,
-  wheelPitch: 0.75,
+  wheelFirstZ: 2.08,
+  wheelPitch: 0.83,
   wheelRadius: 0.375,
   wheelWidth: 0.115,
   wheelX: 1.4,
