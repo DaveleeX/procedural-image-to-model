@@ -74,13 +74,12 @@ Windows 与 macOS 共用 `serve.py`（需要 Python 3）。换机用 git 同步�
 | Windows | `F:\SynologyDrive\AI\Coding\OPT\Tank-web-preview-demo` |
 | macOS | `/Users/lee/Tank-model-build` |
 
-```powershell
-# Windows
-cd "F:\SynologyDrive\AI\Coding\OPT\Tank-web-preview-demo"
+```bat
+cd /d F:\SynologyDrive\AI\Coding\OPT\Tank-web-preview-demo
 git fetch origin
 git checkout cursor/tiger-tank-web-preview-demo-1c20
 git pull
-python serve.py
+py -3 serve.py
 ```
 
 ```bash

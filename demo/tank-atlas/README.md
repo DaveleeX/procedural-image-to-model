@@ -39,12 +39,17 @@
 
 ### 第一次：克隆
 
-Windows（PowerShell）：
+Windows（CMD 或 PowerShell 都可以，**整行一次性粘贴**，不要拆开，也不要带 `` ` ``）：
 
-```powershell
-git clone -b cursor/tiger-tank-web-preview-demo-1c20 `
-  https://github.com/DaveleeX/procedural-image-to-model.git `
-  "F:\SynologyDrive\AI\Coding\OPT\Tank-web-preview-demo"
+```bat
+git clone -b cursor/tiger-tank-web-preview-demo-1c20 https://github.com/DaveleeX/procedural-image-to-model.git "F:\SynologyDrive\AI\Coding\OPT\Tank-web-preview-demo"
+```
+
+如果这个文件夹已经存在（空的也算），改用进入后再克隆到当前目录：
+
+```bat
+cd /d F:\SynologyDrive\AI\Coding\OPT\Tank-web-preview-demo
+git clone -b cursor/tiger-tank-web-preview-demo-1c20 https://github.com/DaveleeX/procedural-image-to-model.git .
 ```
 
 macOS（Terminal）：
@@ -64,15 +69,17 @@ http://127.0.0.1:8123/demo/tank-atlas/
 
 Windows：
 
-```powershell
-cd "F:\SynologyDrive\AI\Coding\OPT\Tank-web-preview-demo"
+```bat
+cd /d F:\SynologyDrive\AI\Coding\OPT\Tank-web-preview-demo
 git fetch origin
 git checkout cursor/tiger-tank-web-preview-demo-1c20
 git pull
-python serve.py
+py -3 serve.py
 ```
 
-也可以双击 `serve.bat`。
+`py -3` 比 `python` 更稳（Windows 常把 `python` 做成空别名，跑了没输出）。没有 `py` 再用 `python serve.py`。也可以双击 `serve.bat`。
+
+CMD 里换盘必须用 `cd /d F:\...`，只写 `cd F:\...` 不会离开 C:。
 
 macOS：
 
