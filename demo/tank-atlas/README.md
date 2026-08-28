@@ -32,27 +32,47 @@
 
 | 机器 | 工作副本 |
 | --- | --- |
-| Windows | `F:\SynologyDrive\AI\Coding\OPT\Tank-web-preview-demo` |
+| Windows | `F:\SynologyDrive\AI\Coding\OPT\Tank-atlas` |
 | macOS | `/Users/lee/Tank-model-build` |
 
 分支：`cursor/tiger-tank-web-preview-demo-1c20`。换机前在当前机器 `git push`，换机后 `git pull`。
 
-### 第一次：克隆
+### 第一次（Windows）：不要一次粘贴多行
 
-Windows（CMD 或 PowerShell 都可以，**整行一次性粘贴**，不要拆开，也不要带 `` ` ``）：
+CMD 会把多行粘成一行。**一次只复制下面的一条，回车，等出现新的 `>` 再复制下一条。**
+
+如果命令行一直失败，改用浏览器下载 zip（见下一小节）。
+
+旧目录 `Tank-web-preview-demo` 里没有 `.git`，不要在那里 `git pull`。克隆到新文件夹 `Tank-atlas`：
+
+第 1 条：
 
 ```bat
-git clone -b cursor/tiger-tank-web-preview-demo-1c20 https://github.com/DaveleeX/procedural-image-to-model.git "F:\SynologyDrive\AI\Coding\OPT\Tank-web-preview-demo"
+git clone -b cursor/tiger-tank-web-preview-demo-1c20 https://github.com/DaveleeX/procedural-image-to-model.git F:\SynologyDrive\AI\Coding\OPT\Tank-atlas
 ```
 
-如果这个文件夹已经存在（空的也算），改用进入后再克隆到当前目录：
+第 2 条（克隆结束后）：
 
 ```bat
-cd /d F:\SynologyDrive\AI\Coding\OPT\Tank-web-preview-demo
-git clone -b cursor/tiger-tank-web-preview-demo-1c20 https://github.com/DaveleeX/procedural-image-to-model.git .
+cd /d F:\SynologyDrive\AI\Coding\OPT\Tank-atlas
 ```
 
-macOS（Terminal）：
+第 3 条：
+
+```bat
+py -3 serve.py
+```
+
+也可以把仓库里的 `windows-get-atlas.cmd` 下载到桌面后双击，它会自动克隆并启动。
+
+### 浏览器下载 zip（不用敲命令）
+
+1. 用 Edge / Chrome 打开：https://github.com/DaveleeX/procedural-image-to-model/archive/refs/heads/cursor/tiger-tank-web-preview-demo-1c20.zip
+2. 解压到 `F:\SynologyDrive\AI\Coding\OPT\`
+3. 进入解压出来的文件夹（能看到 `serve.bat`、`serve.py`）
+4. 双击 `serve.bat`
+
+### macOS（Terminal）
 
 ```bash
 mkdir -p /Users/lee/Tank-model-build
@@ -70,7 +90,7 @@ http://127.0.0.1:8123/demo/tank-atlas/
 Windows：
 
 ```bat
-cd /d F:\SynologyDrive\AI\Coding\OPT\Tank-web-preview-demo
+cd /d F:\SynologyDrive\AI\Coding\OPT\Tank-atlas
 git fetch origin
 git checkout cursor/tiger-tank-web-preview-demo-1c20
 git pull
