@@ -288,7 +288,8 @@ function frame(now) {
   const dt = Math.min(0.05, (now - last) / 1000);
   last = now;
   state.frames++;
-  fps += (1 / Math.max(dt, 0.0001) - fps) * 0.08;
+  // Ignore sub-millisecond frames; they make the first samples read in the hundreds.
+  if (dt > 0.002) fps += (1 / dt - fps) * 0.08;
 
   // Exploded view -------------------------------------------------------
   state.explode += (state.explodeTarget - state.explode) * Math.min(1, dt * 4.5);

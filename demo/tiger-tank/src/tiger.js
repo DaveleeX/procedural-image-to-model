@@ -551,7 +551,7 @@ export function buildTiger(P = PARAMS) {
       name: 'TRACK BELT (GLEISKETTE)',
       cn: '履带（战斗履带）',
       assembly: A.track,
-      spec: `725 mm combat track · ${belt.count} links · 130 mm pitch`,
+      spec: `725 mm combat track · ${belt.count} links · ${Math.round(P.linkPitch * 1000)} mm spacing`,
       note: 'confirmed',
     };
     belt.mesh.userData.part = belt;
