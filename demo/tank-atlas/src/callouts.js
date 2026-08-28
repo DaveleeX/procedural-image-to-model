@@ -18,7 +18,7 @@ export class Callouts {
     while (this.svg.firstChild) this.svg.removeChild(this.svg.firstChild);
     this.items = defs
       .map((def) => {
-        const part = lookup(def.id);
+        const part = lookup(def);
         if (!part) return null;
         const label = document.createElement('div');
         label.className = `callout callout--${def.side}`;

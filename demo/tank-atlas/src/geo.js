@@ -78,6 +78,68 @@ export function extrudePlan(shape, height, opts = {}) {
   return g;
 }
 
+/**
+ * Solid between two horizontal polygons with matching vertex counts.
+ *
+ * Modern turrets and hull superstructures are prismoids, not extrusions: the roof
+ * plate is smaller than the ring and the walls slope inwards. Authoring a bottom
+ * outline plus a top outline gives that directly.
+ *
+ * @param {Array<[number,number]>} bottom outline in (x, z)
+ * @param {Array<[number,number]>} top outline in (x, z), same length as bottom
+ */
+export function prismoid(bottom, top, y0, y1) {
+  const n = bottom.length;
+  const pos = [];
+  const push = (x, y, z) => pos.push(x, y, z);
+  const quad = (a, b, c, d) => {
+    push(...a); push(...b); push(...c);
+    push(...a); push(...c); push(...d);
+  };
+
+  for (let i = 0; i < n; i++) {
+    const j = (i + 1) % n;
+    quad(
+      [bottom[i][0], y0, bottom[i][1]],
+      [bottom[j][0], y0, bottom[j][1]],
+      [top[j][0], y1, top[j][1]],
+      [top[i][0], y1, top[i][1]],
+    );
+  }
+  // Convex caps as triangle fans.
+  for (let i = 1; i < n - 1; i++) {
+    push(bottom[0][0], y0, bottom[0][1]);
+    push(bottom[i + 1][0], y0, bottom[i + 1][1]);
+    push(bottom[i][0], y0, bottom[i][1]);
+    push(top[0][0], y1, top[0][1]);
+    push(top[i][0], y1, top[i][1]);
+    push(top[i + 1][0], y1, top[i + 1][1]);
+  }
+
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.computeVertexNormals();
+  return g;
+}
+
+/** Inset a convex outline towards its centroid, for prismoid roof plates. */
+export function insetOutline(outline, amount) {
+  const cx = outline.reduce((s, p) => s + p[0], 0) / outline.length;
+  const cz = outline.reduce((s, p) => s + p[1], 0) / outline.length;
+  return outline.map(([x, z]) => {
+    const dx = x - cx;
+    const dz = z - cz;
+    const len = Math.hypot(dx, dz) || 1;
+    const k = Math.max(0, len - amount) / len;
+    return [cx + dx * k, cz + dz * k];
+  });
+}
+
+/** Mirror an (x, z) outline so only the right half has to be authored. */
+export function mirrorOutline(half) {
+  return [...half, ...half.slice(1, -1).reverse().map(([x, z]) => [-x, z])];
+}
+
 /** Symmetric copy of a geometry mirrored across the ZY plane. */
 export function mirrorX(geometry) {
   const g = geometry.clone();

@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>TIGER I · 程序化装配蓝图 / PROCEDURAL ASSEMBLY BLUEPRINT</title>
+  <title>ARMOUR ATLAS · 各国主战坦克程序化蓝图</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23061726'/%3E%3Cg fill='none' stroke='%238fd8ff' stroke-width='2'%3E%3Crect x='3' y='17' width='26' height='8'/%3E%3Crect x='10' y='10' width='11' height='7'/%3E%3Cpath d='M21 13h9'/%3E%3C/g%3E%3C/svg%3E" />
   <link rel="stylesheet" href="styles.css" />
   <script type="importmap">
@@ -20,21 +20,24 @@
     <svg id="leaders" aria-hidden="true"></svg>
     <div id="labels" aria-hidden="true"></div>
 
-    <header id="masthead" class="panel panel--bare">
-      <p class="kicker">M.LAB · PROCEDURAL BLUEPRINT</p>
-      <p class="breadcrumb">WEHRMACHT / SCHWERE PANZERABTEILUNG / VEHICLE #1</p>
-      <h1>TIGER I</h1>
-      <p class="subtitle">PANZERKAMPFWAGEN VI AUSF. E · SD.KFZ. 181</p>
-      <p class="blurb">
-        1943 年中期生产型：交错式负重轮、悬垂于履带之上的侧裙、单一车长指挥塔。全车由参数化几何体程序化生成，
-        不使用任何生成式网格；改一个参数，整张图纸重建。
-      </p>
-    </header>
+    <div id="left-col">
+      <header id="masthead">
+        <p class="kicker">ARMOUR ATLAS · PROCEDURAL BLUEPRINT</p>
+        <p class="breadcrumb"><span id="mh-flag"></span> <span id="mh-country"></span> / <span id="mh-desig"></span></p>
+        <h1 id="mh-name">—</h1>
+        <p class="subtitle" id="mh-name-cn"></p>
+        <section class="brief">
+          <h3>IDENTITY FEATURES<span>结构识别点</span></h3>
+          <ul id="mh-structure"></ul>
+          <p class="finish" id="mh-texture"></p>
+        </section>
+      </header>
 
-    <aside id="index-panel" class="panel">
-      <h2>ASSEMBLY INDEX<span>总成索引</span></h2>
-      <ul id="assembly-list"></ul>
-    </aside>
+      <aside id="vehicle-panel" class="panel">
+        <h2>VEHICLE INDEX<span>车辆索引</span></h2>
+        <ul id="vehicle-list"></ul>
+      </aside>
+    </div>
 
     <aside id="controls" class="panel">
       <section>
@@ -44,7 +47,10 @@
       <section>
         <h2>LAYER ACTION<span>图层动作</span></h2>
         <div class="btn-row">
-          <button data-action="explode" class="btn">EXPLODE</button>
+          <button data-action="explode" class="btn">EXPLODE 分解</button>
+          <button data-action="cutaway" class="btn">CUTAWAY 透视</button>
+        </div>
+        <div class="btn-row">
           <button data-action="animate" class="btn">ANIMATE</button>
           <button data-action="static" class="btn is-on">STATIC</button>
         </div>
@@ -70,18 +76,14 @@
         <p class="sel-note" id="sel-note"></p>
       </aside>
 
-      <aside id="vehicle-panel" class="panel">
-        <h2>ACTIVE VEHICLE<span>当前车辆</span></h2>
-        <dl>
-          <dt>CLASSIFICATION</dt><dd>HEAVY TANK · 57 t</dd>
-          <dt>DRAWING NO.</dt><dd>TGR-1943-E / REV.C</dd>
-          <dt>CREW</dt><dd>5 · 车长 炮手 装填手 驾驶员 无线电员</dd>
-          <dt>POWERPACK</dt><dd>MAYBACH HL 230 P45 · 700 PS</dd>
-          <dt>ARMAMENT</dt><dd>8.8 cm KwK 36 L/56 · 2 × MG 34</dd>
-          <dt>ARMOUR</dt><dd>100 / 80 / 82 mm</dd>
-          <dt>ENVELOPE</dt><dd>8.45 × 3.71 × 3.00 m</dd>
-          <dt>STATUS</dt><dd class="ok" id="vehicle-status">ACTIVE SYSTEM</dd>
-        </dl>
+      <aside id="data-panel" class="panel">
+        <h2>VEHICLE DATA<span>车辆数据</span></h2>
+        <dl id="spec-list"></dl>
+      </aside>
+
+      <aside id="system-panel" class="panel">
+        <h2>SYSTEM INDEX<span>总成索引</span></h2>
+        <ul id="system-list"></ul>
       </aside>
 
       <aside id="telemetry-panel" class="panel">
@@ -91,7 +93,6 @@
           <dt>ELEVATION</dt><dd id="tm-el">0.0°</dd>
           <dt>ORBIT ZOOM</dt><dd id="tm-zoom">0.00 m</dd>
           <dt>EXPLODE</dt><dd id="tm-explode">0%</dd>
-          <dt>PAN</dt><dd id="tm-pan">0.00 m</dd>
           <dt>TRACK RUN</dt><dd id="tm-track">0.0 m</dd>
           <dt>PARTS / LINKS</dt><dd id="tm-parts">—</dd>
           <dt>ACTIVE</dt><dd id="tm-frames">0 · 0 FPS</dd>
@@ -106,7 +107,7 @@
       <span class="sep">·</span>
       <span>DRAG ORBIT / SCROLL ZOOM / SHIFT+DRAG PAN</span>
       <span class="sep">·</span>
-      <span>KEYS 1–6 VIEW · E EXPLODE · A ANIMATE · S STATIC · L LEADERS · H HUD</span>
+      <span>KEYS 1–6 VIEW · E EXPLODE · C CUTAWAY · A ANIMATE · S STATIC · ↑↓ VEHICLE · H HUD</span>
       <span class="sep">·</span>
       <span>参考 <a href="https://x.com/yadong_xie/status/2092623470630973826" target="_blank" rel="noreferrer">@yadong_xie</a> 的 web 场景交互演示</span>
     </footer>

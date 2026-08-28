@@ -153,6 +153,51 @@ export class OrbitRig {
   }
 }
 
+/**
+ * Distance at which a box exactly fits the usable part of the viewport from a
+ * given orbit direction. Exact for boxes, so a 10 m tank and a 0.6 m road wheel
+ * are both framed correctly without per-vehicle tuning.
+ *
+ * @param {THREE.Box3} box
+ * @param {{azimuth:number, polar:number}} dir
+ * @param {{fov:number, aspect:number, band:number, margin:number}} view
+ *        `band` is the fraction of the viewport width left free by the panels.
+ */
+export function fitDistance(box, dir, { fov, aspect, band = 1, margin = 1.12 }) {
+  const size = box.getSize(new THREE.Vector3());
+  const sp = Math.sin(dir.polar);
+  const cp = Math.cos(dir.polar);
+  const d = new THREE.Vector3(sp * Math.sin(dir.azimuth), cp, sp * Math.cos(dir.azimuth)).normalize();
+  const up = Math.abs(d.y) > 0.98 ? new THREE.Vector3(0, 0, 1) : new THREE.Vector3(0, 1, 0);
+  const right = new THREE.Vector3().crossVectors(up, d).normalize();
+  const screenUp = new THREE.Vector3().crossVectors(d, right).normalize();
+
+  const halfAlong = (axis) =>
+    0.5 * (Math.abs(axis.x) * size.x + Math.abs(axis.y) * size.y + Math.abs(axis.z) * size.z);
+
+  const vHalf = THREE.MathUtils.degToRad(fov) / 2;
+  const hHalf = Math.atan(Math.tan(vHalf) * aspect * band);
+  return Math.max(halfAlong(screenUp) / Math.tan(vHalf), halfAlong(right) / Math.tan(hHalf)) * margin;
+}
+
+/** Build the six canonical views for a specific model box. */
+export function makeViews(box, view) {
+  const c = box.getCenter(new THREE.Vector3());
+  const dirs = {
+    '3/4 R': { azimuth: -0.72, polar: 1.16 },
+    '3/4 L': { azimuth: 0.72, polar: 1.16 },
+    SIDE: { azimuth: -Math.PI / 2, polar: Math.PI / 2 },
+    FRONT: { azimuth: 0, polar: 1.5 },
+    REAR: { azimuth: Math.PI, polar: 1.5 },
+    PLAN: { azimuth: 0, polar: 0.06 },
+  };
+  const out = {};
+  for (const [name, dir] of Object.entries(dirs)) {
+    out[name] = { ...dir, distance: fitDistance(box, dir, view), target: [c.x, c.y, c.z] };
+  }
+  return out;
+}
+
 export const VIEWS = {
   '3/4 R': { azimuth: -0.72, polar: 1.16, distance: 16.0, target: [0, 1.25, 0.35] },
   '3/4 L': { azimuth: 0.72, polar: 1.16, distance: 16.0, target: [0, 1.25, 0.35] },
