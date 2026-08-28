@@ -450,7 +450,7 @@ export function build(meta, P = PARAMS) {
         b.addSpinner(
           {
             id: `${b.prefix}-RW${label}${i + 1}${row.tag[0]}`,
-            tag: i === 3 && row.tag === 'OUTBOARD' && side > 0 ? 'wheels' : undefined,
+            tag: i === 2 && row.tag === 'OUTBOARD' && side > 0 ? 'wheels' : undefined,
             geometry: sideGeo('wheel', side),
             name: `ROAD WHEEL ${i + 1} (${row.tag})`,
             cn: '负重轮（交错式）',
