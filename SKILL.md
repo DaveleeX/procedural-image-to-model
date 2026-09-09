@@ -19,6 +19,7 @@ Treat the user's first request as authorization to complete the entire reconstru
 - Before modeling, read `references/autonomous-execution-contract.md` and run its preflight. If the runtime cannot render, compare, and export ForgeCAD, report the missing capability; do not substitute a coarse result.
 - For a fresh machine or missing project, read `references/deployment-contract.md` and run the bundled bootstrap script before modeling. Do not assume Codex has already downloaded the project or installed ForgeCAD.
 - Run `scripts/readiness_gate.py <project-root>` before final delivery. A failing exit code forbids final delivery.
+- Run `scripts/print_gate.py <exported.stl>` before any printable claim. A failing exit code forbids calling the model printable.
 - A passing script checks evidence completeness, not visual truth. The agent must still inspect comparison images and pass the fidelity rubric.
 
 ## Non-negotiable rules
@@ -27,6 +28,7 @@ Treat the user's first request as authorization to complete the entire reconstru
 - Do not use generated meshes, image-to-mesh services, NeRF, Gaussian splats, photogrammetry output, displaced raster relief, or projected facade images as model geometry.
 - Keep the original reference at the top of the evidence hierarchy. Crops preserve that authority; enhanced/redrawn images do not gain new authority.
 - Use Image2 only to form structural hypotheses for small, complex, low-resolution elements. Never import its pixels or inferred mesh into the model.
+- Treat multi-view diffusion sheets and image-to-3D output as the same class of evidence. They may be measured for proportions, axes, and section profiles; the measurements go into parameters, the mesh never goes into the model tree or `exports/`.
 - Reject plausible details when they conflict with the source, alter the silhouette, change object count, or invent a new object.
 - Keep hidden views conservative and label them as inferred.
 - Never report “95% accurate” without a defined rubric and comparison evidence.
@@ -44,6 +46,7 @@ Read the following references as the task reaches each phase:
 - `references/validation-and-audit.md` before milestone acceptance and delivery.
 - `references/autonomous-execution-contract.md` before any one-click/single-prompt reconstruction.
 - `references/deployment-contract.md` when the project or ForgeCAD CLI is absent.
+- `references/figure-print-workflow.md` when the deliverable is a physical print, when the source is character/creature art, or when multi-view diffusion and image-to-3D services are part of the pipeline.
 
 Copy the Markdown templates in `assets/templates/` into the project and maintain them during the build.
 
@@ -124,7 +127,7 @@ Deliver:
 - Canonical views and complex-element close-ups.
 - `docs/FINAL-READINESS.md` with pass/fail/out-of-scope results, limitations, and inferred regions.
 
-Do not call a multi-body visual scene printable unless unions, wall thickness, clearances, supports, manifoldness, and minimum feature sizes have been checked for the intended process.
+Do not call a multi-body visual scene printable unless unions, wall thickness, clearances, supports, manifoldness, and minimum feature sizes have been checked for the intended process. For a printable deliverable, also produce `docs/PRINT-READINESS.md` and the passing `scripts/print_gate.py` output behind it.
 
 ## Stop conditions
 

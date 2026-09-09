@@ -61,12 +61,24 @@ python3 scripts/readiness_gate.py <项目目录>
 
 脚本只检查材料齐不齐；像不像原图，仍要对照片和渲染图。
 
+### 5. （可选）要拿去 3D 打印
+
+想把模型打出来，先读 `references/figure-print-workflow.md`：从官方立绘或多视角生成图出发，怎么量测、怎么定壁厚与配合间隙、怎么分件。导出后过一遍制造门：
+
+```bash
+python3 scripts/print_gate.py exports/*.stl --process resin --build-volume 143,89,175
+```
+
+它检查水密、流形、法线朝向、实体壳数、壁厚代理、成型体积和密闭空腔。自相交、支撑和实际配合仍要在切片器里看，脚本会明说这几项不在范围内。
+
 ## 仓库结构
 
 | 路径 | 作用 |
 | --- | --- |
 | `SKILL.md` | Agent 主指令 |
 | `references/` | 工作流与质量标准 |
+| `references/figure-print-workflow.md` | 立绘转可打印手办的执行手册 |
 | `assets/templates/` | 证据、迭代、就绪报告模板 |
 | `scripts/bootstrap.sh` / `.ps1` | 环境引导 |
 | `scripts/readiness_gate.py` | 交付完整性检查 |
+| `scripts/print_gate.py` | STL 可制造性检查 |
